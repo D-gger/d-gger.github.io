@@ -3,29 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dagger — Developer</title>
+  <title>Dagger — Full-Stack & App Developer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #ffffff;
-      --fg: #000000;
-      --muted: #525252;
-      --line: #000000;
-      --invert-bg: #000000;
-      --invert-fg: #ffffff;
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f4f4f5;
+      --text: #09090b;
+      --muted: #52525b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.08);
+      --border: #e4e4e7;
+      --border-hover: #a1a1aa;
+      --grid-line: rgba(0, 0, 0, 0.04);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.03);
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #000000;
-        --fg: #ffffff;
-        --muted: #a3a3a3;
-        --line: #ffffff;
-        --invert-bg: #ffffff;
-        --invert-fg: #000000;
+        --bg: #09090b;
+        --surface: #111114;
+        --surface-subtle: #18181b;
+        --text: #fafafa;
+        --muted: #a1a1aa;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.1);
+        --border: #27272a;
+        --border-hover: #3f3f46;
+        --grid-line: rgba(255, 255, 255, 0.03);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.35);
       }
     }
 
@@ -37,352 +47,506 @@
 
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      line-height: 1.5;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 48px 48px;
+      color: var(--text);
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
-    .frame {
+    /* Sticky Glass Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
       max-width: 960px;
       margin: 0 auto;
-      border-left: 1px solid var(--line);
-      border-right: 1px solid var(--line);
-      min-height: 100vh;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 4.5rem 1.5rem 6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4.5rem;
     }
 
     /* Hero */
-    header {
-      padding: 4.5rem 2.5rem 3.5rem;
-      border-bottom: 2px solid var(--line);
+    .hero {
+      max-width: 680px;
     }
 
-    .eyebrow {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--muted);
-      margin-bottom: 1rem;
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+      margin-bottom: 1.5rem;
     }
 
     h1 {
-      font-size: clamp(2.5rem, 6vw, 4.25rem);
+      font-size: clamp(2.25rem, 5vw, 3.5rem);
       font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1.05;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
       margin-bottom: 1.25rem;
     }
 
     h1 a {
-      color: var(--fg);
-      text-decoration: underline;
-      text-decoration-thickness: 3px;
-      text-underline-offset: 6px;
-    }
-
-    h1 a:hover {
-      background: var(--invert-bg);
-      color: var(--invert-fg);
+      background: linear-gradient(135deg, var(--text) 30%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       text-decoration: none;
     }
 
-    .lead {
-      font-size: 1.25rem;
-      max-width: 600px;
+    .hero p {
+      font-size: 1.15rem;
       color: var(--muted);
       margin-bottom: 2rem;
     }
 
-    .lead strong,
-    .lead a {
-      color: var(--fg);
-      font-weight: 700;
-    }
-
-    .lead a {
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-
-    .cta {
-      display: inline-block;
-      background: var(--invert-bg);
-      color: var(--invert-fg);
-      border: 1px solid var(--line);
-      padding: 0.85rem 1.75rem;
-      font-weight: 700;
-      font-size: 0.9rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+    .hero p strong,
+    .hero p a {
+      color: var(--text);
+      font-weight: 600;
       text-decoration: none;
-      transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .cta:hover {
-      background: var(--bg);
-      color: var(--fg);
+    .hero p a:hover {
+      color: var(--accent);
     }
 
-    /* Section Grid */
-    .split {
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.25rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Feature Grid */
+    .grid-2 {
       display: grid;
-      grid-template-columns: 220px 1fr;
-      border-bottom: 1px solid var(--line);
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
     }
 
-    .section-label {
-      padding: 2.25rem 2rem;
-      border-right: 1px solid var(--line);
-      font-size: 0.8rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
-    .section-body {
-      padding: 2.25rem 2.5rem;
+    .feature-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
     }
 
-    /* What I Do */
-    .cap-list {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1.75rem;
+    .feature-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
     }
 
-    .cap-list li strong {
-      display: block;
+    .feature-card h3 {
       font-size: 1.05rem;
-      font-weight: 800;
-      margin-bottom: 0.25rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
     }
 
-    .cap-list li span {
+    .feature-card p {
+      font-size: 0.925rem;
       color: var(--muted);
-      font-size: 0.95rem;
     }
 
     /* Projects */
-    .projects {
+    .project-card {
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    .project {
-      display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 1rem;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.65rem;
+      box-shadow: var(--shadow);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
-    .project:last-child {
-      padding-bottom: 0;
-      border-bottom: none;
+    .project-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
     }
 
-    .project-name {
+    .project-top {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
-      font-size: 1.2rem;
-      font-weight: 800;
-      margin-bottom: 0.25rem;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
     }
 
-    .project-name a {
-      color: var(--fg);
-      text-decoration: none;
+    .project-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.15rem;
+      font-weight: 700;
     }
 
-    .project-name a:hover {
-      text-decoration: underline;
-      text-underline-offset: 4px;
+    .project-title img {
+      border-radius: 5px;
     }
 
-    .project p {
+    .ext-icon {
+      color: var(--muted);
+      font-size: 1.1rem;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .project-card:hover .ext-icon {
+      color: var(--accent);
+      transform: translate(2px, -2px);
+    }
+
+    .project-card p {
       color: var(--muted);
       font-size: 0.95rem;
-    }
-
-    .arrow {
-      font-weight: 800;
-      font-size: 1.25rem;
-      color: var(--fg);
-      text-decoration: none;
     }
 
     /* Tech Stack */
-    .badges {
+    .stack-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.6rem;
     }
 
-    .badges img {
+    .stack-panel img {
       height: 28px;
-      display: block;
+      border-radius: 6px;
+      transition: transform 0.15s ease;
+    }
+
+    .stack-panel img:hover {
+      transform: translateY(-2px);
     }
 
     /* Stats */
-    .stats img {
+    .stats-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stats-panel img {
       max-width: 100%;
       height: auto;
-      display: block;
     }
 
     /* Connect */
-    .connect-list {
-      list-style: none;
+    .connect-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .connect-card {
       display: flex;
-      flex-wrap: wrap;
-      gap: 2rem;
-    }
-
-    .connect-list li {
-      font-size: 0.95rem;
-    }
-
-    .connect-list span {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-      margin-bottom: 0.2rem;
-    }
-
-    .connect-list a,
-    .connect-list code {
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: var(--fg);
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow);
       text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
-    .connect-list a:hover {
-      text-decoration: underline;
-      text-underline-offset: 4px;
+    .connect-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
     }
 
-    @media (max-width: 720px) {
-      .frame {
-        border-left: none;
-        border-right: none;
+    .connect-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .connect-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .connect-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      .nav-links {
+        display: none;
       }
 
-      header {
-        padding: 3rem 1.5rem 2.5rem;
-      }
-
-      .split {
-        grid-template-columns: 1fr;
-      }
-
-      .section-label {
-        border-right: none;
-        border-bottom: 1px solid var(--line);
-        padding: 1rem 1.5rem;
-      }
-
-      .section-body {
-        padding: 1.75rem 1.5rem;
+      main {
+        padding-top: 3rem;
+        gap: 3.5rem;
       }
     }
   </style>
 </head>
 <body>
-  <div class="frame">
-    <header>
-      <div class="eyebrow">Developer Portfolio</div>
+  <nav>
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <span class="status-dot"></span>
+        Dagger
+      </a>
+      <div class="nav-links">
+        <a href="#work">What I do</a>
+        <a href="#projects">Projects</a>
+        <a href="#stack">Tech Stack</a>
+        <a href="#connect">Connect</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="pill">Founder of Atherix</div>
       <h1>👋 Hey, I'm <a href="https://github.com/D-gger">Dagger</a>, a developer</h1>
-      <p class="lead">
+      <p>
         <strong>Full-stack &amp; app developer</strong> building things with Node.js, Rust, and Java.
         Founder of <strong><a href="https://atherix.org">Atherix</a></strong>.
       </p>
-      <a class="cta" href="https://atherix.org">Website — atherix.org ↗</a>
-    </header>
-
-    <section class="split">
-      <div class="section-label">🚀 What I do</div>
-      <div class="section-body">
-        <ul class="cap-list">
-          <li>
-            <strong>🌐 Full-stack development</strong>
-            <span>backends, APIs, and frontends</span>
-          </li>
-          <li>
-            <strong>📱 App development</strong>
-            <span>shipping real, usable products</span>
-          </li>
-          <li>
-            <strong>🤖 Discord bots</strong>
-            <span>custom bots and integrations with discord.js</span>
-          </li>
-          <li>
-            <strong>⚙️ Systems &amp; performance</strong>
-            <span>fast, safe tooling in Rust</span>
-          </li>
-        </ul>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://atherix.org">
+          Atherix — atherix.org ↗
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/D-gger">
+          GitHub ↗
+        </a>
       </div>
     </section>
 
-    <section class="split">
-      <div class="section-label">🏢 Projects</div>
-      <div class="section-body">
-        <div class="projects">
-          <div class="project">
-            <div>
-              <div class="project-name">
-                <a href="https://atherix.org">Atherix</a>
-              </div>
-              <p>My main project and organization. Visit the site to see what I'm building.</p>
-            </div>
-            <a class="arrow" href="https://atherix.org" aria-label="Visit Atherix">↗</a>
-          </div>
+    <!-- What I do -->
+    <section id="work">
+      <div class="section-head">
+        <h2>🚀 What I do</h2>
+      </div>
+      <div class="grid-2">
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3>Full-stack development</h3>
+          <p>backends, APIs, and frontends</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <h3>App development</h3>
+          <p>shipping real, usable products</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h3>Discord bots</h3>
+          <p>custom bots and integrations with discord.js</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚙️</div>
+          <h3>Systems &amp; performance</h3>
+          <p>fast, safe tooling in Rust</p>
+        </div>
+      </div>
+    </section>
 
-          <div class="project">
-            <div>
-              <div class="project-name">
+    <!-- Projects -->
+    <section id="projects">
+      <div class="section-head">
+        <h2>🏢 Projects</h2>
+      </div>
+      <div class="grid-2">
+        <a class="project-card" href="https://atherix.org">
+          <div>
+            <div class="project-top">
+              <div class="project-title">Atherix</div>
+              <span class="ext-icon">↗</span>
+            </div>
+            <p>My main project and organization. Visit the site to see what I'm building.</p>
+          </div>
+        </a>
+
+        <a class="project-card" href="https://atherix.org/athwinui">
+          <div>
+            <div class="project-top">
+              <div class="project-title">
                 <img src="https://raw.githubusercontent.com/atherix-org/athwinui/refs/heads/main/favicon.ico" width="20" height="20" alt="AthwinUI" />
-                <a href="https://atherix.org/athwinui">AthwinUI</a>
+                AthwinUI
               </div>
-              <p>A lightweight, framework-free CSS component library.</p>
+              <span class="ext-icon">↗</span>
             </div>
-            <a class="arrow" href="https://atherix.org/athwinui" aria-label="Visit AthwinUI">↗</a>
+            <p>A lightweight, framework-free CSS component library.</p>
           </div>
-        </div>
+        </a>
       </div>
     </section>
 
-    <section class="split">
-      <div class="section-label">🛠️ Tech Stack</div>
-      <div class="section-body">
-        <div class="badges">
-          <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
-          <img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
-          <img src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java" />
-          <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-          <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
-          <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
-          <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
-          <img src="https://img.shields.io/badge/discord.js-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord.js" />
-          <img src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux" />
-          <img src="https://img.shields.io/badge/JSON-000000?style=for-the-badge&logo=json&logoColor=white" alt="JSON" />
-          <img src="https://img.shields.io/badge/XML-0060AC?style=for-the-badge&logo=xml&logoColor=white" alt="XML" />
-        </div>
+    <!-- Tech Stack -->
+    <section id="stack">
+      <div class="section-head">
+        <h2>🛠️ Tech Stack</h2>
+      </div>
+      <div class="stack-panel">
+        <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
+        <img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
+        <img src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java" />
+        <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+        <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
+        <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
+        <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
+        <img src="https://img.shields.io/badge/discord.js-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord.js" />
+        <img src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux" />
+        <img src="https://img.shields.io/badge/JSON-000000?style=for-the-badge&logo=json&logoColor=white" alt="JSON" />
+        <img src="https://img.shields.io/badge/XML-0060AC?style=for-the-badge&logo=xml&logoColor=white" alt="XML" />
       </div>
     </section>
 
-    <section class="split">
-      <div class="section-label">📊 GitHub Stats</div>
-      <div class="section-body stats">
+    <!-- GitHub Stats -->
+    <section id="stats">
+      <div class="section-head">
+        <h2>📊 GitHub Stats</h2>
+      </div>
+      <div class="stats-panel">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="https://github-stats-extended.vercel.app/api?username=D-gger&show_icons=true&theme=tokyonight&hide_border=true#gh-dark-mode-only" />
           <source media="(prefers-color-scheme: light)" srcset="https://github-stats-extended.vercel.app/api?username=D-gger&show_icons=true&theme=default&hide_border=true#gh-light-mode-only" />
@@ -391,25 +555,36 @@
       </div>
     </section>
 
-    <section class="split">
-      <div class="section-label">📫 Let's connect</div>
-      <div class="section-body">
-        <ul class="connect-list">
-          <li>
-            <span>🌍 Website</span>
-            <a href="https://atherix.org">atherix.org</a>
-          </li>
-          <li>
-            <span>💬 Discord</span>
-            <code>@d4gg3r</code>
-          </li>
-          <li>
-            <span>📧 Email</span>
-            <a href="mailto:abood.qibii@gmail.com">abood.qibii@gmail.com</a>
-          </li>
-        </ul>
+    <!-- Connect -->
+    <section id="connect">
+      <div class="section-head">
+        <h2>📫 Let's connect</h2>
+      </div>
+      <div class="connect-grid">
+        <a class="connect-card" href="https://atherix.org">
+          <div class="connect-meta">
+            <span class="connect-label">🌍 Website</span>
+            <span class="connect-value">atherix.org</span>
+          </div>
+          <span class="ext-icon">↗</span>
+        </a>
+
+        <div class="connect-card">
+          <div class="connect-meta">
+            <span class="connect-label">💬 Discord</span>
+            <code class="connect-value">@d4gg3r</code>
+          </div>
+        </div>
+
+        <a class="connect-card" href="mailto:abood.qibii@gmail.com">
+          <div class="connect-meta">
+            <span class="connect-label">📧 Email</span>
+            <span class="connect-value">abood.qibii@gmail.com</span>
+          </div>
+          <span class="ext-icon">↗</span>
+        </a>
       </div>
     </section>
-  </div>
+  </main>
 </body>
 </html>
