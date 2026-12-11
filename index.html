@@ -1,591 +1,624 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dagger — Full-Stack & App Developer</title>
+  <link id="site-favicon" rel="icon" type="image/png" href="https://avatars.githubusercontent.com/u/147891287?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="module" src="https://liquidglass.dev/lib/components.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
+    /* Official liquidglass.dev Theming Tokens (Prevents Z-fighting via unified compositor layers) */
     :root {
-      color-scheme: light dark;
-      --bg: #fafafa;
-      --surface: #ffffff;
-      --surface-subtle: #f4f4f5;
-      --text: #09090b;
-      --muted: #52525b;
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.08);
-      --border: #e4e4e7;
-      --border-hover: #a1a1aa;
-      --grid-line: rgba(0, 0, 0, 0.04);
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.03);
+      --lg-accent: #0284c7;
+      --lg-on: #0ea5e9;
+      --lg-surface: transparent;
+      --lg-tint: rgba(255, 255, 255, 0.55);
+      --lg-tint-strong: rgba(255, 255, 255, 0.78);
+      --lg-indicator: rgba(255, 255, 255, 0.85);
+      --lg-text: #0f172a;
+      --lg-on-glass: #0f172a;
+      --lg-fallback: blur(22px) saturate(1.7);
+      --lg-toast-top: 76px;
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #09090b;
-        --surface: #111114;
-        --surface-subtle: #18181b;
-        --text: #fafafa;
-        --muted: #a1a1aa;
-        --accent: #38bdf8;
-        --accent-soft: rgba(56, 189, 248, 0.1);
-        --border: #27272a;
-        --border-hover: #3f3f46;
-        --grid-line: rgba(255, 255, 255, 0.03);
-        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.35);
-      }
+    html.dark {
+      --lg-accent: #38bdf8;
+      --lg-on: #38bdf8;
+      --lg-surface: transparent;
+      --lg-tint: rgba(15, 23, 42, 0.48);
+      --lg-tint-strong: rgba(30, 41, 59, 0.72);
+      --lg-indicator: rgba(56, 189, 248, 0.24);
+      --lg-text: #f8fafc;
+      --lg-on-glass: #f8fafc;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
+    /* Clean static gradient backdrop without overlapping CSS transform animations that cause Z-fighting */
+    .lg-stage {
+      background-color: #eef2ff;
       background-image:
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-      background-size: 48px 48px;
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+        radial-gradient(at 12% 8%, rgba(56, 189, 248, 0.35) 0px, transparent 52%),
+        radial-gradient(at 88% 18%, rgba(99, 102, 241, 0.28) 0px, transparent 50%),
+        radial-gradient(at 25% 65%, rgba(14, 165, 233, 0.24) 0px, transparent 55%),
+        radial-gradient(at 82% 88%, rgba(139, 92, 246, 0.26) 0px, transparent 52%);
     }
 
-    /* Sticky Glass Nav */
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      background: color-mix(in srgb, var(--bg) 80%, transparent);
-      border-bottom: 1px solid var(--border);
+    html.dark .lg-stage {
+      background-color: #050811;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(14, 165, 233, 0.26) 0px, transparent 52%),
+        radial-gradient(at 88% 18%, rgba(79, 70, 229, 0.25) 0px, transparent 50%),
+        radial-gradient(at 25% 65%, rgba(2, 132, 199, 0.2) 0px, transparent 55%),
+        radial-gradient(at 82% 88%, rgba(109, 40, 217, 0.22) 0px, transparent 52%);
     }
 
-    .nav-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0.9rem 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    /* Ensure custom elements layout cleanly */
+    lg-panel {
+      display: block;
+      width: 100%;
     }
 
-    .brand {
-      font-weight: 800;
-      font-size: 1rem;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 1.5rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-    }
-
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-
-    .nav-links a:hover {
-      color: var(--text);
-    }
-
-    /* Main Container */
-    main {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 4.5rem 1.5rem 6rem;
-      display: flex;
-      flex-direction: column;
-      gap: 4.5rem;
-    }
-
-    /* Hero */
-    .hero {
-      max-width: 680px;
-    }
-
-    .pill {
+    lg-button {
       display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.3rem 0.8rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
-      margin-bottom: 1.5rem;
     }
 
-    h1 {
-      font-size: clamp(2.25rem, 5vw, 3.5rem);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.1;
-      margin-bottom: 1.25rem;
+    /* Spring-animated Liquid Glass navbar indicator (sits strictly behind text to prevent double-text ghosting) */
+    #nav-pill-indicator {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      left: 0;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 2px 8px rgba(15, 23, 42, 0.08);
+      transition: transform 0.38s cubic-bezier(0.22, 1.25, 0.36, 1), width 0.38s cubic-bezier(0.22, 1.25, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
     }
 
-    h1 a {
-      background: linear-gradient(135deg, var(--text) 30%, var(--accent) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-decoration: none;
+    html.dark #nav-pill-indicator {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 2px 10px rgba(0, 0, 0, 0.35);
     }
 
-    .hero p {
-      font-size: 1.15rem;
-      color: var(--muted);
-      margin-bottom: 2rem;
+    /* High-performance CSS glass panels that replicate liquidglass.dev optics without scroll-cloned SVG displacement lag */
+    .glass-panel {
+      position: relative;
+      display: block;
+      width: 100%;
+      background: var(--lg-tint);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.65),
+        0 8px 28px -6px rgba(15, 23, 42, 0.08);
+      contain: layout style;
     }
 
-    .hero p strong,
-    .hero p a {
-      color: var(--text);
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .hero p a:hover {
-      color: var(--accent);
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.7rem 1.25rem;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.15s ease;
-    }
-
-    .btn-primary {
-      background: var(--text);
-      color: var(--bg);
-    }
-
-    .btn-primary:hover {
-      opacity: 0.88;
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--border-hover);
-      transform: translateY(-1px);
-    }
-
-    /* Section Headings */
-    .section-head {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      margin-bottom: 1.5rem;
-    }
-
-    h2 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    /* Feature Grid */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1rem;
-    }
-
-    .feature-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem;
-      box-shadow: var(--shadow);
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .feature-card:hover {
-      border-color: var(--border-hover);
-      transform: translateY(-2px);
-    }
-
-    .feature-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      font-size: 1.15rem;
-      margin-bottom: 1rem;
-    }
-
-    .feature-card h3 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 0.35rem;
-    }
-
-    .feature-card p {
-      font-size: 0.925rem;
-      color: var(--muted);
-    }
-
-    /* Projects */
-    .project-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.65rem;
-      box-shadow: var(--shadow);
-      text-decoration: none;
-      color: inherit;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .project-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    .project-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.75rem;
-    }
-
-    .project-title {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
-
-    .project-title img {
-      border-radius: 5px;
-    }
-
-    .ext-icon {
-      color: var(--muted);
-      font-size: 1.1rem;
-      transition: transform 0.15s ease, color 0.15s ease;
-    }
-
-    .project-card:hover .ext-icon {
-      color: var(--accent);
-      transform: translate(2px, -2px);
-    }
-
-    .project-card p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    /* Tech Stack */
-    .stack-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-    }
-
-    .stack-panel img {
-      height: 28px;
-      border-radius: 6px;
-      transition: transform 0.15s ease;
-    }
-
-    .stack-panel img:hover {
-      transform: translateY(-2px);
-    }
-
-    /* Stats */
-    .stats-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem;
-      box-shadow: var(--shadow);
-      display: flex;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .stats-panel img {
-      max-width: 100%;
-      height: auto;
-    }
-
-    /* Connect */
-    .connect-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 0.85rem;
-    }
-
-    .connect-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1rem 1.25rem;
-      box-shadow: var(--shadow);
-      text-decoration: none;
-      color: var(--text);
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .connect-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    .connect-meta {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .connect-label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .connect-value {
-      font-size: 0.95rem;
-      font-weight: 600;
-    }
-
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.9rem;
-    }
-
-    @media (max-width: 600px) {
-      .nav-links {
-        display: none;
-      }
-
-      main {
-        padding-top: 3rem;
-        gap: 3.5rem;
-      }
+    html.dark .glass-panel {
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+        0 10px 30px -6px rgba(0, 0, 0, 0.45);
     }
   </style>
 </head>
-<body>
-  <nav>
-    <div class="nav-inner">
-      <a class="brand" href="#">
-        <span class="status-dot"></span>
-        Dagger
-      </a>
-      <div class="nav-links">
-        <a href="#work">What I do</a>
-        <a href="#projects">Projects</a>
-        <a href="#stack">Tech Stack</a>
-        <a href="#connect">Connect</a>
+<body class="lg-stage text-slate-900 dark:text-slate-100 min-h-screen antialiased selection:bg-sky-500/25 selection:text-sky-400 transition-colors duration-300">
+
+  <!-- Sticky Liquid Glass Header -->
+  <header class="sticky top-4 z-40 mx-auto max-w-4xl px-4">
+    <div class="flex items-center justify-between gap-3">
+      <!-- Brand Capsule -->
+      <div class="glass-panel rounded-full !w-auto">
+        <a href="#" class="flex items-center gap-2.5 pl-2 pr-4 py-1.5 font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <img
+            id="brand-avatar"
+            src="https://avatars.githubusercontent.com/u/147891287?v=4"
+            alt="Dagger"
+            class="h-7 w-7 rounded-full object-cover ring-2 ring-sky-500 shadow-sm bg-slate-900"
+            onerror="this.src='https://github.com/D-gger.png'"
+          />
+          <span>Dagger</span>
+        </a>
+      </div>
+
+      <!-- Liquid Glass Navbar with spring indicator behind text -->
+      <nav id="main-navbar" aria-label="Primary" class="hidden sm:block glass-panel rounded-full !w-auto p-1">
+        <div class="relative flex items-center">
+          <div id="nav-pill-indicator"></div>
+          <a href="#what-i-do" data-nav-link aria-current="page" class="relative z-10 px-4 py-2 text-xs font-semibold text-slate-900 dark:text-white transition-colors">What I do</a>
+          <a href="#projects" data-nav-link class="relative z-10 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">Projects</a>
+          <a href="#tech-stack" data-nav-link class="relative z-10 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">Tech Stack</a>
+          <a href="#stats" data-nav-link class="relative z-10 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">Stats</a>
+          <a href="#connect" data-nav-link class="relative z-10 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">Connect</a>
+        </div>
+      </nav>
+
+      <!-- Theme Switch & Primary Action -->
+      <div class="flex items-center gap-2.5">
+        <div class="glass-panel rounded-full !w-auto">
+          <div class="flex items-center gap-2 px-3 py-1.5">
+            <svg class="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <lg-switch id="theme-switch" aria-label="Dark mode"></lg-switch>
+          </div>
+        </div>
+
+        <lg-button tone="tinted" href="https://atherix.org" target="_blank">
+          <span class="inline-flex items-center gap-1.5 font-bold text-xs">
+            <span>Atherix</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17L17 7M7 7h10v10" />
+            </svg>
+          </span>
+        </lg-button>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <main>
-    <!-- Hero -->
-    <section class="hero">
-      <div class="pill">Founder of Atherix</div>
-      <h1>👋 Hey, I'm <a href="https://github.com/D-gger">Dagger</a>, a developer</h1>
-      <p>
-        <strong>Full-stack &amp; app developer</strong> building things with Node.js, Rust, and Java.
-        Founder of <strong><a href="https://atherix.org">Atherix</a></strong>.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="https://atherix.org">
-          atherix.org ↗
-        </a>
-        <a class="btn btn-secondary" href="https://github.com/D-gger">
-          GitHub ↗
-        </a>
-      </div>
-    </section>
+  <main class="mx-auto max-w-4xl px-4 pt-12 pb-24 space-y-14">
 
-    <!-- What I do -->
-    <section id="work">
-      <div class="section-head">
-        <h2>🚀 What I do</h2>
-      </div>
-      <div class="grid-2">
-        <div class="feature-card">
-          <div class="feature-icon">🌐</div>
-          <h3>Full-stack development</h3>
-          <p>backends, APIs, and frontends</p>
+    <!-- Hero Panel -->
+    <div class="glass-panel rounded-[32px]">
+      <div class="p-8 sm:p-12">
+        <div class="inline-flex items-center gap-2 rounded-full border border-slate-900/10 dark:border-white/15 bg-white/40 dark:bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300 mb-6">
+          <svg class="w-3.5 h-3.5 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          <span>Founder of Atherix</span>
+          <span class="opacity-40">•</span>
+          <span>Node.js · Rust · Java</span>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">📱</div>
-          <h3>App development</h3>
-          <p>shipping real, usable products</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">🤖</div>
-          <h3>Discord bots</h3>
-          <p>custom bots and integrations with discord.js</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">⚙️</div>
-          <h3>Systems &amp; performance</h3>
-          <p>fast, safe tooling in Rust</p>
-        </div>
-      </div>
-    </section>
 
-    <!-- Projects -->
-    <section id="projects">
-      <div class="section-head">
-        <h2>🏢 Projects</h2>
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] mb-6 flex flex-wrap items-center gap-x-3.5 gap-y-2">
+          <span class="inline-flex items-center justify-center h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-sky-500/15 border border-sky-500/25 text-sky-600 dark:text-sky-400">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" />
+              <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" />
+              <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" />
+              <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+            </svg>
+          </span>
+          <span>Hey, I'm <a href="https://github.com/D-gger" target="_blank" rel="noopener" class="bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 bg-clip-text text-transparent hover:opacity-85 transition-opacity">Dagger</a>, a developer</span>
+        </h1>
+
+        <p class="text-lg sm:text-xl text-slate-700 dark:text-slate-300 max-w-2xl leading-relaxed mb-8">
+          <strong class="font-semibold text-slate-950 dark:text-white">Full-stack &amp; app developer</strong> building things with Node.js, Rust, and Java.
+          Founder of <strong class="font-semibold text-slate-950 dark:text-white"><a href="https://atherix.org" target="_blank" rel="noopener" class="underline decoration-sky-500/60 underline-offset-4 hover:decoration-sky-500 transition-colors">Atherix</a></strong>.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3.5">
+          <lg-button tone="tinted" href="https://atherix.org" target="_blank">
+            <span class="inline-flex items-center gap-2 px-2 py-1 font-bold text-sm">
+              <span>Visit atherix.org</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17L17 7M7 7h10v10" />
+              </svg>
+            </span>
+          </lg-button>
+
+          <lg-button href="https://github.com/D-gger" target="_blank">
+            <span class="inline-flex items-center gap-2 px-2 py-1 font-semibold text-sm">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+              <span>GitHub Profile</span>
+            </span>
+          </lg-button>
+        </div>
       </div>
-      <div class="grid-2">
-        <a class="project-card" href="https://atherix.org">
-          <div>
-            <div class="project-top">
-              <div class="project-title">Atherix</div>
-              <span class="ext-icon">↗</span>
+    </div>
+
+    <!-- What I Do Section -->
+    <section id="what-i-do" class="space-y-5">
+      <div class="flex items-center gap-3 px-1">
+        <div class="glass-panel rounded-xl !w-auto">
+          <span class="inline-flex h-9 w-9 items-center justify-center text-sky-600 dark:text-sky-400">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+              <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+              <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+              <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+            </svg>
+          </span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">What I do</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="glass-panel rounded-3xl">
+          <div class="p-6">
+            <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-600 dark:text-sky-400">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                <path d="M2 12h20" />
+              </svg>
             </div>
-            <p>My main project and organization. Visit the site to see what I'm building.</p>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Full-stack development</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300">backends, APIs, and frontends</p>
           </div>
-        </a>
+        </div>
 
-        <a class="project-card" href="https://atherix.org/athwinui">
-          <div>
-            <div class="project-top">
-              <div class="project-title">
-                <img src="https://raw.githubusercontent.com/atherix-org/athwinui/refs/heads/main/favicon.ico" width="20" height="20" alt="AthwinUI" />
-                AthwinUI
+        <div class="glass-panel rounded-3xl">
+          <div class="p-6">
+            <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-600 dark:text-indigo-400">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="20" x="5" y="2" rx="3" ry="3" />
+                <path d="M12 18h.01" />
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">App development</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300">shipping real, usable products</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl">
+          <div class="p-6">
+            <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-500/15 border border-violet-400/30 text-violet-600 dark:text-violet-400">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 8V4H8" />
+                <rect width="16" height="12" x="4" y="8" rx="3" />
+                <path d="M2 14h2" />
+                <path d="M20 14h2" />
+                <path d="M15 13v2" />
+                <path d="M9 13v2" />
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Discord bots</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300">custom bots and integrations with discord.js</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl">
+          <div class="p-6">
+            <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500/15 border border-amber-400/30 text-amber-600 dark:text-amber-400">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="16" height="16" x="4" y="4" rx="2" />
+                <rect width="6" height="6" x="9" y="9" rx="1" />
+                <path d="M15 2v2" /><path d="M15 20v2" /><path d="M2 15h2" /><path d="M2 9h2" />
+                <path d="M20 15h2" /><path d="M20 9h2" /><path d="M9 2v2" /><path d="M9 20v2" />
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Systems &amp; performance</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300">fast, safe tooling in Rust</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="space-y-5">
+      <div class="flex items-center gap-3 px-1">
+        <div class="glass-panel rounded-xl !w-auto">
+          <span class="inline-flex h-9 w-9 items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2" />
+              <polyline points="2 17 12 22 22 17" />
+              <polyline points="2 12 12 17 22 12" />
+            </svg>
+          </span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Projects</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="glass-panel rounded-3xl">
+          <a href="https://atherix.org" target="_blank" rel="noopener" class="group p-6 flex flex-col justify-between h-full">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-sky-500 transition-colors">Atherix</span>
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-500 dark:text-slate-300 group-hover:text-sky-500 transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17L17 7M7 7h10v10" />
+                  </svg>
+                </span>
               </div>
-              <span class="ext-icon">↗</span>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                My main project and organization. Visit the site to see what I'm building.
+              </p>
             </div>
-            <p>A lightweight, framework-free CSS component library.</p>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <!-- Tech Stack -->
-    <section id="stack">
-      <div class="section-head">
-        <h2>🛠️ Tech Stack</h2>
-      </div>
-      <div class="stack-panel">
-        <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
-        <img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
-        <img src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java" />
-        <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-        <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
-        <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css&logoColor=white" alt="CSS3" />
-        <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
-        <img src="https://img.shields.io/badge/discord-.js-F7DF1E?style=for-the-badge&logo=discord&logoColor=white&labelColor=5865F2" alt="Discord.js" />
-        <img src="https://img.shields.io/badge/discord-.py-FFD43B?style=for-the-badge&logo=discord&logoColor=white&labelColor=5865F2" alt="Discord.py" />
-        <img src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux" />
-        <img src="https://img.shields.io/badge/JSON-000000?style=for-the-badge&logo=json&logoColor=white" alt="JSON" />
-        <img src="https://img.shields.io/badge/XML-0060AC?style=for-the-badge&logo=xml&logoColor=white" alt="XML" />
-      </div>
-    </section>
-
-    <!-- GitHub Stats -->
-    <section id="stats">
-      <div class="section-head">
-        <h2>📊 GitHub Stats</h2>
-      </div>
-      <div class="stats-panel">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://github-stats-extended.vercel.app/api?username=D-gger&show_icons=true&theme=tokyonight&hide_border=true#gh-dark-mode-only" />
-          <source media="(prefers-color-scheme: light)" srcset="https://github-stats-extended.vercel.app/api?username=D-gger&show_icons=true&theme=default&hide_border=true#gh-light-mode-only" />
-          <img src="https://github-stats-extended.vercel.app/api?username=D-gger&show_icons=true&theme=tokyonight&hide_border=true" alt="Stats" />
-        </picture>
-      </div>
-    </section>
-
-    <!-- Connect -->
-    <section id="connect">
-      <div class="section-head">
-        <h2>📫 Let's connect</h2>
-      </div>
-      <div class="connect-grid">
-        <a class="connect-card" href="https://atherix.org">
-          <div class="connect-meta">
-            <span class="connect-label">🌍 Website</span>
-            <span class="connect-value">atherix.org</span>
-          </div>
-          <span class="ext-icon">↗</span>
-        </a>
-
-        <div class="connect-card">
-          <div class="connect-meta">
-            <span class="connect-label">💬 Discord</span>
-            <code class="connect-value">@d4gg3r</code>
-          </div>
+            <div class="mt-5 pt-4 border-t border-slate-900/10 dark:border-white/10 text-xs font-semibold text-sky-600 dark:text-sky-400">
+              atherix.org
+            </div>
+          </a>
         </div>
 
-        <a class="connect-card" href="mailto:abood.qibii@gmail.com">
-          <div class="connect-meta">
-            <span class="connect-label">📧 Email</span>
-            <span class="connect-value">abood.qibii@gmail.com</span>
-          </div>
-          <span class="ext-icon">↗</span>
-        </a>
+        <div class="glass-panel rounded-3xl">
+          <a href="https://atherix.org/athwinui" target="_blank" rel="noopener" class="group p-6 flex flex-col justify-between h-full">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                  <img src="https://raw.githubusercontent.com/atherix-org/athwinui/refs/heads/main/favicon.ico" width="20" height="20" alt="AthwinUI" class="rounded" onerror="this.style.display='none'" />
+                  <span class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-sky-500 transition-colors">AthwinUI</span>
+                </div>
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-500 dark:text-slate-300 group-hover:text-sky-500 transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17L17 7M7 7h10v10" />
+                  </svg>
+                </span>
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                A lightweight, framework-free CSS component library.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-900/10 dark:border-white/10 text-xs font-semibold text-sky-600 dark:text-sky-400">
+              atherix.org/athwinui
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tech Stack Section -->
+    <section id="tech-stack" class="space-y-5">
+      <div class="flex items-center gap-3 px-1">
+        <div class="glass-panel rounded-xl !w-auto">
+          <span class="inline-flex h-9 w-9 items-center justify-center text-cyan-600 dark:text-cyan-400">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+          </span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Tech Stack</h2>
+      </div>
+
+      <div class="glass-panel rounded-3xl">
+        <div class="p-6 flex flex-wrap gap-2.5">
+          <img class="h-7 rounded-lg shadow-sm" src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
+          <img class="h-7 rounded-lg shadow-sm" src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
+          <img class="h-7 rounded-lg shadow-sm" src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java" />
+          <img class="h-7 rounded-lg shadow-sm" src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+          <img class="h-7 rounded-lg shadow-sm" src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
+          <img class="h-7 rounded-lg shadow-sm" src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
+          <img class="h-7 rounded-lg shadow-sm" src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
+          <img class="h-7 rounded-lg shadow-sm" src="https://img.shields.io/badge/discord.js-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord.js" />
+          <img class="h-7 rounded-lg shadow-sm" src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux" />
+          <img class="h-7 rounded-lg shadow-sm" src="https://img.shields.io/badge/JSON-000000?style=for-the-badge&logo=json&logoColor=white" alt="JSON" />
+          <img class="h-7 rounded-lg shadow-sm" src="https://img.shields.io/badge/XML-0060AC?style=for-the-badge&logo=xml&logoColor=white" alt="XML" />
+        </div>
+      </div>
+    </section>
+
+    <!-- GitHub Stats Section -->
+    <section id="stats" class="space-y-5">
+      <div class="flex items-center gap-3 px-1">
+        <div class="glass-panel rounded-xl !w-auto">
+          <span class="inline-flex h-9 w-9 items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+          </span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">GitHub Stats</h2>
+      </div>
+
+      <div class="glass-panel rounded-3xl">
+        <div class="p-6 flex justify-center overflow-hidden">
+          <img id="github-stats-img" src="https://github-stats-extended.vercel.app/api?username=D-gger&show_icons=true&theme=tokyonight&hide_border=true" alt="Dagger GitHub Stats" class="max-w-full h-auto rounded-xl" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Connect Section -->
+    <section id="connect" class="space-y-5">
+      <div class="flex items-center gap-3 px-1">
+        <div class="glass-panel rounded-xl !w-auto">
+          <span class="inline-flex h-9 w-9 items-center justify-center text-sky-600 dark:text-sky-400">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Let's connect</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="glass-panel rounded-3xl">
+          <a href="https://atherix.org" target="_blank" rel="noopener" class="group p-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                  <path d="M2 12h20" />
+                </svg>
+              </span>
+              <div>
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Website</div>
+                <div class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-sky-500 transition-colors">atherix.org</div>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-sky-500 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17L17 7M7 7h10v10" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="glass-panel rounded-3xl">
+          <button id="copy-discord" type="button" class="group w-full text-left p-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  <circle cx="9" cy="10" r="1" fill="currentColor" />
+                  <circle cx="15" cy="10" r="1" fill="currentColor" />
+                </svg>
+              </span>
+              <div>
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Discord</div>
+                <code class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-sky-500 transition-colors">@d4gg3r</code>
+              </div>
+            </div>
+            <span id="copy-badge" class="rounded-full border border-slate-900/10 dark:border-white/15 bg-white/40 dark:bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">Copy</span>
+          </button>
+        </div>
+
+        <div class="glass-panel rounded-3xl">
+          <a href="mailto:abood.qibii@gmail.com" class="group p-5 flex items-center justify-between">
+            <div class="flex items-center gap-3 min-w-0 pr-2">
+              <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Email</div>
+                <div class="text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-sky-500 transition-colors">abood.qibii@gmail.com</div>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-sky-500 shrink-0 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17L17 7M7 7h10v10" />
+            </svg>
+          </a>
+        </div>
       </div>
     </section>
   </main>
+
+  <script type="module">
+    import { toast } from 'https://liquidglass.dev/lib/components.js';
+
+    // 1. Theme initialization & sync with <lg-switch> and GitHub Stats widget
+    const htmlEl = document.documentElement;
+    const statsImg = document.getElementById('github-stats-img');
+    const themeSwitch = document.getElementById('theme-switch');
+
+    function applyTheme(isDark) {
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        themeSwitch.checked = true;
+        statsImg.src = 'https://github-stats-extended.vercel.app/api?username=D-gger&show_icons=true&theme=tokyonight&hide_border=true';
+      } else {
+        htmlEl.classList.remove('dark');
+        themeSwitch.checked = false;
+        statsImg.src = 'https://github-stats-extended.vercel.app/api?username=D-gger&show_icons=true&theme=default&hide_border=true';
+      }
+    }
+
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark);
+
+    themeSwitch.addEventListener('change', (e) => {
+      applyTheme(e.target.checked);
+    });
+
+    // 2. Spring-animated navbar indicator (moves smoothly on hover & settles on active link)
+    const navbar = document.getElementById('main-navbar');
+    const indicator = document.getElementById('nav-pill-indicator');
+    const navLinks = Array.from(navbar.querySelectorAll('[data-nav-link]'));
+    let activeLink = navLinks[0];
+
+    function moveIndicatorTo(el) {
+      if (!el || !indicator) return;
+      indicator.style.width = `${el.offsetWidth}px`;
+      indicator.style.transform = `translateX(${el.offsetLeft}px)`;
+    }
+
+    function setActiveLink(el) {
+      activeLink = el;
+      navLinks.forEach((link) => {
+        const isCurrent = link === el;
+        link.setAttribute('aria-current', isCurrent ? 'page' : 'false');
+        link.classList.toggle('text-slate-900', isCurrent);
+        link.classList.toggle('dark:text-white', isCurrent);
+        link.classList.toggle('text-slate-600', !isCurrent);
+        link.classList.toggle('dark:text-slate-300', !isCurrent);
+      });
+      moveIndicatorTo(el);
+    }
+
+    navLinks.forEach((link) => {
+      link.addEventListener('mouseenter', () => moveIndicatorTo(link));
+      link.addEventListener('click', () => setActiveLink(link));
+    });
+
+    navbar.addEventListener('mouseleave', () => moveIndicatorTo(activeLink));
+    window.addEventListener('resize', () => moveIndicatorTo(activeLink));
+    requestAnimationFrame(() => moveIndicatorTo(activeLink));
+
+    // 3. One-click copy for Discord handle using liquidglass.dev spring toast()
+    const copyBtn = document.getElementById('copy-discord');
+    const copyBadge = document.getElementById('copy-badge');
+    copyBtn.addEventListener('click', () => {
+      const tempInput = document.createElement('input');
+      tempInput.value = '@d4gg3r';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      copyBadge.textContent = 'Copied';
+      toast('Copied @d4gg3r to clipboard', { icon: 'check' });
+      setTimeout(() => {
+        copyBadge.textContent = 'Copy';
+      }, 1800);
+    });
+
+    // 4. Generate a circular favicon with a blue outline matching the brand avatar
+    function setCircularFavicon(imageUrl) {
+      const size = 64;
+      const borderWidth = 4;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const radius = size / 2 - borderWidth / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, radius - borderWidth / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(img, 0, 0, size, size);
+        ctx.restore();
+
+        // Blue outline ring
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, radius, 0, Math.PI * 2);
+        ctx.lineWidth = borderWidth;
+        ctx.strokeStyle = '#0ea5e9';
+        ctx.stroke();
+
+        const faviconEl = document.getElementById('site-favicon');
+        if (faviconEl) {
+          faviconEl.href = canvas.toDataURL('image/png');
+        }
+      };
+      img.src = imageUrl;
+    }
+
+    setCircularFavicon('https://avatars.githubusercontent.com/u/147891287?v=4');
+  </script>
 </body>
 </html>
