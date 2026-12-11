@@ -123,15 +123,46 @@
         inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
         0 10px 30px -6px rgba(0, 0, 0, 0.45);
     }
+
+    /* Enhanced frosted blur specifically for the floating top navbar */
+    .nav-glass {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+    }
+
+    html.dark .nav-glass {
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    /* Full-width Flutter-style blurred AppBar strip */
+    .header-strip {
+      background: rgba(238, 242, 255, 0.62);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.06);
+    }
+
+    html.dark .header-strip {
+      background: rgba(5, 8, 17, 0.65);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Ensure anchor jumps stop cleanly below the sticky header strip */
+    section[id] {
+      scroll-margin-top: 96px;
+    }
   </style>
 </head>
 <body class="lg-stage text-slate-900 dark:text-slate-100 min-h-screen antialiased selection:bg-sky-500/25 selection:text-sky-400 transition-colors duration-300">
 
-  <!-- Sticky Liquid Glass Header -->
-  <header class="sticky top-4 z-40 mx-auto max-w-4xl px-4">
-    <div class="flex items-center justify-between gap-3">
+  <!-- Full-Width Sticky Blurred Header Strip -->
+  <header id="top-header" class="header-strip sticky top-0 z-40 w-full transition-colors duration-300">
+    <div class="mx-auto max-w-4xl px-4 py-3 flex items-center justify-between gap-3">
       <!-- Brand Capsule -->
-      <div class="glass-panel rounded-full !w-auto">
+      <div class="glass-panel nav-glass rounded-full !w-auto">
         <a href="#" class="flex items-center gap-2.5 pl-2 pr-4 py-1.5 font-extrabold tracking-tight text-slate-900 dark:text-white">
           <img
             id="brand-avatar"
@@ -145,7 +176,7 @@
       </div>
 
       <!-- Liquid Glass Navbar with spring indicator behind text -->
-      <nav id="main-navbar" aria-label="Primary" class="hidden sm:block glass-panel rounded-full !w-auto p-1">
+      <nav id="main-navbar" aria-label="Primary" class="hidden sm:block glass-panel nav-glass rounded-full !w-auto p-1">
         <div class="relative flex items-center">
           <div id="nav-pill-indicator"></div>
           <a href="#what-i-do" data-nav-link aria-current="page" class="relative z-10 px-4 py-2 text-xs font-semibold text-slate-900 dark:text-white transition-colors">What I do</a>
@@ -158,7 +189,7 @@
 
       <!-- Theme Switch & Primary Action -->
       <div class="flex items-center gap-2.5">
-        <div class="glass-panel rounded-full !w-auto">
+        <div class="glass-panel nav-glass rounded-full !w-auto">
           <div class="flex items-center gap-2 px-3 py-1.5">
             <svg class="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
@@ -534,6 +565,7 @@
     const indicator = document.getElementById('nav-pill-indicator');
     const navLinks = Array.from(navbar.querySelectorAll('[data-nav-link]'));
     let activeLink = navLinks[0];
+    let isHoveringNav = false;
 
     function moveIndicatorTo(el) {
       if (!el || !indicator) return;
@@ -542,6 +574,7 @@
     }
 
     function setActiveLink(el) {
+      if (!el || activeLink === el) return;
       activeLink = el;
       navLinks.forEach((link) => {
         const isCurrent = link === el;
@@ -551,74 +584,65 @@
         link.classList.toggle('text-slate-600', !isCurrent);
         link.classList.toggle('dark:text-slate-300', !isCurrent);
       });
-      moveIndicatorTo(el);
+      if (!isHoveringNav) {
+        moveIndicatorTo(el);
+      }
     }
 
     navLinks.forEach((link) => {
-      link.addEventListener('mouseenter', () => moveIndicatorTo(link));
-      link.addEventListener('click', () => setActiveLink(link));
+      link.addEventListener('mouseenter', () => {
+        isHoveringNav = true;
+        moveIndicatorTo(link);
+      });
+      link.addEventListener('click', () => {
+        isHoveringNav = false;
+        setActiveLink(link);
+      });
     });
 
-    navbar.addEventListener('mouseleave', () => moveIndicatorTo(activeLink));
+    navbar.addEventListener('mouseleave', () => {
+      isHoveringNav = false;
+      moveIndicatorTo(activeLink);
+    });
     window.addEventListener('resize', () => moveIndicatorTo(activeLink));
     requestAnimationFrame(() => moveIndicatorTo(activeLink));
 
-    // 3. One-click copy for Discord handle using liquidglass.dev spring toast()
-    const copyBtn = document.getElementById('copy-discord');
-    const copyBadge = document.getElementById('copy-badge');
-    copyBtn.addEventListener('click', () => {
-      const tempInput = document.createElement('input');
-      tempInput.value = '@d4gg3r';
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
+    // Scroll-spy: dynamically switch active navbar item as user scrolls through sections
+    const topHeader = document.getElementById('top-header');
+    const sectionPairs = navLinks
+      .map((link) => {
+        const id = link.getAttribute('href')?.slice(1);
+        const section = id ? document.getElementById(id) : null;
+        return section ? { link, section } : null;
+      })
+      .filter(Boolean);
 
-      copyBadge.textContent = 'Copied';
-      toast('Copied @d4gg3r to clipboard', { icon: 'check' });
-      setTimeout(() => {
-        copyBadge.textContent = 'Copy';
-      }, 1800);
-    });
+    let scrollTicking = false;
+    function updateActiveSectionOnScroll() {
+      scrollTicking = false;
+      if (!sectionPairs.length) return;
 
-    // 4. Generate a circular favicon with a blue outline matching the brand avatar
-    function setCircularFavicon(imageUrl) {
-      const size = 64;
-      const borderWidth = 4;
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      // Activate the last section ("Connect") only when scrolled right to the bottom
+      const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 16;
+      if (nearBottom) {
+        setActiveLink(sectionPairs[sectionPairs.length - 1].link);
+        return;
+      }
 
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const radius = size / 2 - borderWidth / 2;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(size / 2, size / 2, radius - borderWidth / 2, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(img, 0, 0, size, size);
-        ctx.restore();
+      // Measure directly below the sticky header strip + comfortable reading buffer
+      const headerHeight = topHeader ? topHeader.offsetHeight : 72;
+      const triggerY = headerHeight + 36;
+      let currentPair = sectionPairs[0];
 
-        // Blue outline ring
-        ctx.beginPath();
-        ctx.arc(size / 2, size / 2, radius, 0, Math.PI * 2);
-        ctx.lineWidth = borderWidth;
-        ctx.strokeStyle = '#0ea5e9';
-        ctx.stroke();
-
-        const faviconEl = document.getElementById('site-favicon');
-        if (faviconEl) {
-          faviconEl.href = canvas.toDataURL('image/png');
+      for (const pair of sectionPairs) {
+        const rect = pair.section.getBoundingClientRect();
+        if (rect.top <= triggerY) {
+          currentPair = pair;
+        } else {
+          break;
         }
-      };
-      img.src = imageUrl;
-    }
+      }
 
-    setCircularFavicon('https://avatars.githubusercontent.com/u/147891287?v=4');
-  </script>
-</body>
-</html>
+      setActiveLink(currentPair.link);
+    }
+// ... existing code ... -->
